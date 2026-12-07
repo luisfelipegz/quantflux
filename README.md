@@ -42,8 +42,7 @@ Historical market datasets are validated before financial calculations. Current 
 
 #### Descriptive Return Statistics
 
-Quantflux supports descriptive analysis of historical
-financial returns, including:
+Quantflux supports descriptive analysis of historical financial returns, including:
 
 - Observation count
 - Sample mean and standard deviation
@@ -51,8 +50,7 @@ financial returns, including:
 
 #### Covariance and Correlation Analysis
 
-Quantflux also supports analysis of relationships
-between financial assets, including:
+Quantflux also supports analysis of relationships between financial assets, including:
 
 - Sample covariance matrices
 - Pearson correlation matrices
@@ -80,6 +78,19 @@ Reusable Matplotlib functions support the following visualizations:
 - Correlation heatmaps with numerical annotations
 - Diverging color scale fixed between -1 and 1
 
+#### Jarque–Bera Normality Test
+
+Quantflux supports the Jarque–Bera test for evaluating whether financial return distributions are consistent with normality.
+
+The implementation includes:
+
+- Moment-based sample skewness and excess kurtosis
+- Jarque–Bera test statistics
+- Asymptotic p-values using the chi-squared distribution with two degrees of freedom
+- Base-10 logarithmic p-values to preserve information when extremely small probabilities underflow
+
+The test uses the classical asymptotic approximation under independent Gaussian observations. Financial time dependence and volatility clustering may affect its interpretation.
+
 ### Testing and Numerical Verification
 
 Quantflux uses Python's built-in unittest framework.
@@ -94,6 +105,7 @@ Automated tests cover:
 - Independent mathematical verification of covariance calculations
 - Independent mathematical verification of Pearson correlations
 - Validation of correlation heatmaps, including matrix values, ticker labels, numerical annotations, and color scaling
+- Independent analytical verification of Jarque–Bera statistics, p-values, and logarithmic p-values
 
 Statistical calculations are verified against independent implementations of their mathematical definitions using synthetic datasets.
 
@@ -182,7 +194,7 @@ The `notebooks` directory contains independent research notebooks focused on dif
 Available notebooks:
 
 - `01_market_exploration.ipynb`: Historical market data, financial calculations, performance visualization, and exploratory statistical analysis.
-- `02_return_distributions.ipynb`: Empirical return distributions, descriptive statistics, Gaussian benchmarks, and Q-Q analysis.
+- `02_return_distributions.ipynb`: Empirical return distributions, descriptive statistics, Gaussian benchmarks, and Q-Q analysis, Jarque-Bera normality testing.
 
 ### 5. Run Automated Tests
 

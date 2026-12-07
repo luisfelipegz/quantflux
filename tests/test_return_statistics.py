@@ -1,7 +1,7 @@
 import math
 import unittest
 import pandas as pd
-from src.analysis.return_statistics import summarize_returns, compute_return_covariance, compute_return_correlation
+from src.analysis.return_statistics import summarize_returns, compute_return_covariance, compute_return_correlation, compute_jarque_bera
 
 class TestReturnStatistics(unittest.TestCase):
 
@@ -145,3 +145,33 @@ class TestReturnStatistics(unittest.TestCase):
                 expected_correlation = numerator / denominator
 
                 self.assertAlmostEqual(correlation.loc[ticker_x, ticker_y], expected_correlation)
+
+    def test_compute_jarque_bera(self):
+        # Synthetic returns with a known analytical result
+        dates = pd.date_range("2025-01-01", periods=4)
+
+        raw_returns = {
+            "AAPL": [-0.01, -0.01, 0.01, 0.01]
+        }
+
+        data = pd.concat({"Log Return": pd.DataFrame(raw_returns, index=dates)}, axis=1)
+
+        # Calculate the Jarque-Bera statistic using Quantflux
+        results = compute_jarque_bera(data)
+
+        # Analytical results for this symmetric dataset:
+        # Mean = 0
+        # m2 = 0.0001
+        # m3 = 0
+        # m4 = 0.00000001
+        # Skewness = 0
+        # Excess kurtosis = -2
+        # JB = (4/6) * (0 + 4/4) = 2/3
+        # p-value = exp(-JB/2) = exp(-1/3)
+        # log10(p) = -JB / (2 * ln(10))
+        self.assertEqual(results.loc["AAPL", "Count"], 4)
+        self.assertAlmostEqual(results.loc["AAPL", "Skewness"], 0)
+        self.assertAlmostEqual(results.loc["AAPL", "Excess Kurtosis"], -2)
+        self.assertAlmostEqual(results.loc["AAPL", "JB Statistic"], 2 / 3)
+        self.assertAlmostEqual(results.loc["AAPL", "p-value"], math.exp(-1 / 3))
+        self.assertAlmostEqual(results.loc["AAPL", "log10(p)"], -1 / (3 * math.log(10)))

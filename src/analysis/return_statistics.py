@@ -1,3 +1,4 @@
+import math
 import pandas as pd
 
 def summarize_returns(data,return_field="Log Return"):
@@ -83,3 +84,71 @@ def compute_return_correlation(data, return_field="Log Return"):
     correlation = returns.corr(method="pearson")
 
     return correlation
+
+def compute_jarque_bera(data, return_field="Log Return"):
+    """
+    Calculate Jarque-Bera normality statistics for each asset.
+
+    Uses moment-based skewness and excess kurtosis.
+
+    Parameters
+    ----------
+    data : pandas.DataFrame
+        Market data with fields and tickers as column levels.
+
+    return_field : str
+        Return variable to analyze.
+
+    Returns
+    -------
+    pandas.DataFrame
+        Sample size, skewness, excess kurtosis,
+        Jarque-Bera statistic, and asymptotic p-value.
+    """
+
+    returns = data[return_field]
+    results = {}
+
+    for ticker in returns.columns:
+
+        # Remove missing returns for this asset
+        values = returns[ticker].dropna()
+        n = len(values)
+
+        if n < 4:
+            raise ValueError(f"{ticker}: at least 4 observations required.")
+
+        # Calculate deviations from the sample mean
+        deviations = values - values.mean()
+
+        # Central moments
+        m2 = (deviations**2).mean()
+        m3 = (deviations**3).mean()
+        m4 = (deviations**4).mean()
+
+        if m2 == 0:
+            raise ValueError(f"{ticker}: returns have zero variance.")
+
+        # Moment-based skewness and excess kurtosis
+        skewness = m3 / m2**1.5
+        kurtosis = m4 / m2**2 - 3
+
+        # Jarque-Bera
+        jb = n / 6 * (skewness**2 + kurtosis**2 / 4)
+
+        # Asymptotic p-value for chi-squared with 2 degrees of freedom
+        p_value = math.exp(-jb / 2)
+
+        # Logarithmic p-value remains informative when p_value underflows
+        log10_p_value = -jb / (2 * math.log(10))
+
+        results[ticker] = {
+            "Count": n,
+            "Skewness": skewness,
+            "Excess Kurtosis": kurtosis,
+            "JB Statistic": jb,
+            "p-value": p_value,
+            "log10(p)": log10_p_value
+        }
+
+    return pd.DataFrame.from_dict(results, orient="index")
