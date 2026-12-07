@@ -91,6 +91,21 @@ The implementation includes:
 
 The test uses the classical asymptotic approximation under independent Gaussian observations. Financial time dependence and volatility clustering may affect its interpretation.
 
+#### Exponentially Weighted Covariance Estimation
+
+Quantflux supports Exponentially Weighted Moving Average (EWMA) covariance estimation as an alternative to traditional sample covariance.
+
+The implementation includes:
+
+- Configurable exponential decay factors
+- Normalized weights over finite historical windows
+- Zero-mean covariance estimation using weighted return outer products
+- Covariance matrices for multiple financial assets
+
+Unlike traditional sample covariance, EWMA assigns greater weight to recent observations, allowing estimates to respond more quickly to changing market conditions.
+
+The implementation uses normalized finite-window weights rather than a recursively initialized covariance estimate.
+
 ### Testing and Numerical Verification
 
 Quantflux uses Python's built-in unittest framework.
@@ -106,6 +121,7 @@ Automated tests cover:
 - Independent mathematical verification of Pearson correlations
 - Validation of correlation heatmaps, including matrix values, ticker labels, numerical annotations, and color scaling
 - Independent analytical verification of Jarque–Bera statistics, p-values, and logarithmic p-values
+- Independent analytical verification of normalized EWMA covariance calculations
 
 Statistical calculations are verified against independent implementations of their mathematical definitions using synthetic datasets.
 
@@ -135,6 +151,21 @@ The notebook includes:
 - Normal Q-Q plots for examining deviations from Gaussian behavior
 - Interpretation of distribution asymmetry, tail behavior, and limitations of the normality assumption
 
+### Covariance Estimation Research
+
+The notebook `03_covariance_estimation.ipynb` investigates traditional sample covariance and EWMA covariance estimation.
+
+The analysis includes:
+
+- Comparison of covariance matrices over common historical windows
+- Individual asset volatility estimates
+- Correlations implied by different covariance estimators
+- Sensitivity to the EWMA decay parameter
+- Rolling 252-trading-day volatility estimates
+- Interpretation of estimator responsiveness and limitations
+
+The notebook investigates how covariance estimation methods respond to changing market conditions. It does not establish which estimator provides better out-of-sample forecasts.
+
 ## Project Structure
 
 ```text
@@ -155,6 +186,7 @@ quantflux/
 ├── notebooks/
 │   └── 01_market_exploration.ipynb    
 │   └── 02_return_distributions.ipynb    
+│   └── 03_covariance_estimation.ipynb    
 ├── requirements.txt                   
 ├── .gitignore                         
 └── README.md                          

@@ -1,7 +1,7 @@
 import math
 import unittest
 import pandas as pd
-from src.analysis.return_statistics import summarize_returns, compute_return_covariance, compute_return_correlation, compute_jarque_bera
+from src.analysis.return_statistics import summarize_returns, compute_return_covariance, compute_return_correlation, compute_jarque_bera, compute_ewma_covariance
 
 class TestReturnStatistics(unittest.TestCase):
 
@@ -175,3 +175,31 @@ class TestReturnStatistics(unittest.TestCase):
         self.assertAlmostEqual(results.loc["AAPL", "JB Statistic"], 2 / 3)
         self.assertAlmostEqual(results.loc["AAPL", "p-value"], math.exp(-1 / 3))
         self.assertAlmostEqual(results.loc["AAPL", "log10(p)"], -1 / (3 * math.log(10)))
+
+    def test_compute_ewma_covariance(self):
+        # Two observations with analytically known EWMA covariance
+        dates = pd.date_range("2025-01-01", periods=2)
+
+        returns = pd.DataFrame(
+            {
+                "AAPL": [0.01, -0.02],
+                "MSFT": [0.02, 0.01],
+            },
+            index=dates,
+        )
+
+        data = pd.concat({"Log Return": returns}, axis=1)
+
+        # With decay = 0.5, weights are 1/3 and 2/3
+        result = compute_ewma_covariance(data, decay=0.5)
+
+        # Independently calculated expected matrix
+        self.assertAlmostEqual(result.loc["AAPL", "AAPL"], 0.0003)
+        self.assertAlmostEqual(result.loc["MSFT", "MSFT"], 0.0002)
+
+        self.assertAlmostEqual(
+            result.loc["AAPL", "MSFT"], -0.0002 / 3
+        )
+        self.assertAlmostEqual(
+            result.loc["MSFT", "AAPL"], -0.0002 / 3
+        )

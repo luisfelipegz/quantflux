@@ -1,5 +1,6 @@
 import math
 import pandas as pd
+import numpy as np
 
 def summarize_returns(data,return_field="Log Return"):
     """
@@ -152,3 +153,51 @@ def compute_jarque_bera(data, return_field="Log Return"):
         }
 
     return pd.DataFrame.from_dict(results, orient="index")
+
+def compute_ewma_covariance(data, return_field="Log Return", decay=0.94):
+    """
+    Calculate a normalized, zero-mean EWMA covariance matrix.
+
+    Parameters
+    ----------
+    data : pandas.DataFrame
+        Market data with fields and tickers as column levels.
+    return_field : str
+        Return variable to analyze.
+    decay : float
+        Exponential decay factor, between 0 and 1.
+
+    Returns
+    -------
+    pandas.DataFrame
+        EWMA covariance matrix with tickers as rows and columns.
+    """
+
+    if not 0 < decay < 1:
+        raise ValueError("The decay factor must be between 0 and 1.")
+
+    # Use dates with valid returns for every asset
+    returns = data[return_field].dropna()
+    n = len(returns)
+    if n < 2:
+        raise ValueError("At least two observations are required.")
+
+    # Oldest observation receives the smallest weight
+    lags = np.arange(n - 1, -1, -1)
+    weights = decay ** lags
+
+    # Normalize the finite-window weights
+    weights = weights / weights.sum()
+
+    # Convert the return observations into a numerical matrix
+    values = returns.to_numpy(dtype=float)
+
+    # Weighted outer-product sum, assuming zero expected returns
+    covariance = values.T @ (weights[:, None] * values)
+
+    # Preserve asset labels in the output
+    return pd.DataFrame(
+        covariance,
+        index=returns.columns,
+        columns=returns.columns
+    )
