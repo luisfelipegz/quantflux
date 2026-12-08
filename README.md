@@ -1,8 +1,8 @@
 # Quantflux
 
-Quantflux is a Python-based quantitative finance research project focused on financial data analysis, statistical modeling, simulations, and derivatives pricing.
+Quantflux is a Python-based quantitative finance research project focused on financial data analysis, statistical modeling, and portfolio risk evaluation, with planned extensions into stochastic simulations and derivatives pricing.
 
-The project is being developed incrementally, with an emphasis on reusable code, numerical accuracy, and reproducible analysis.
+The project is developed incrementally, emphasizing reusable software components, numerical accuracy, automated testing, and reproducible research.
 
 ## Current Functionality
 
@@ -56,28 +56,6 @@ Quantflux also supports analysis of relationships between financial assets, incl
 - Pearson correlation matrices
 - Simple and logarithmic returns
 
-### Financial Visualization
-
-Reusable Matplotlib functions support the following visualizations:
-
-#### Market Performance
-
-- Historical adjusted closing prices
-- Cumulative returns
-- Annualized rolling volatility
-- Historical drawdowns
-
-#### Return Distribution Analysis
-
-- Return histograms with fitted Gaussian benchmarks
-- Comparative box plots
-- Normal Q-Q plots
-
-#### Correlation Analysis
-
-- Correlation heatmaps with numerical annotations
-- Diverging color scale fixed between -1 and 1
-
 #### Jarque–Bera Normality Test
 
 Quantflux supports the Jarque–Bera test for evaluating whether financial return distributions are consistent with normality.
@@ -106,6 +84,60 @@ Unlike traditional sample covariance, EWMA assigns greater weight to recent obse
 
 The implementation uses normalized finite-window weights rather than a recursively initialized covariance estimate.
 
+#### Portfolio Risk Calculation
+
+Quantflux supports portfolio variance calculations using asset covariance matrices and portfolio weights.
+
+The implementation includes:
+
+- Portfolio variance calculation using $w^T\Sigma w$
+- Support for arbitrary numbers of assets
+- Alignment of portfolio weights with covariance matrix labels
+- Support for portfolios with non-unit total weights, including leveraged positions
+
+Portfolio variance is calculated as
+$$\text{Var}(R_p) = w^T \Sigma w$$
+where w is the vector of portfolio weights and $\Sigma$ is the asset return covariance matrix.
+
+#### Forecast Evaluation
+
+Quantflux supports the evaluation of variance forecasts using the QLIKE loss function, independently of the forecasting model, portfolio composition, or prediction horizon.
+
+For a predicted variance v and realized portfolio return r, the loss is defined as
+$$ \operatorname{QLIKE}(v,r)= \log(v) + \frac{r^2}{v}$$
+
+The implementation includes:
+
+- Evaluation of variance forecasts against realized squared returns
+- Validation of finite inputs and strictly positive predicted variance
+- Comparison of competing forecasting methods using average loss
+
+Lower QLIKE values indicate better forecasting performance under this loss function.
+
+Squared returns are noisy proxies for conditional second moments. When expected daily returns are approximately zero, the comparison can be interpreted as an evaluation of conditional variance forecasts.
+
+### Financial Visualization
+
+Reusable Matplotlib functions support the following visualizations:
+
+#### Market Performance
+
+- Historical adjusted closing prices
+- Cumulative returns
+- Annualized rolling volatility
+- Historical drawdowns
+
+#### Return Distribution Analysis
+
+- Return histograms with fitted Gaussian benchmarks
+- Comparative box plots
+- Normal Q-Q plots
+
+#### Correlation Analysis
+
+- Correlation heatmaps with numerical annotations
+- Diverging color scale fixed between -1 and 1
+
 ### Testing and Numerical Verification
 
 Quantflux uses Python's built-in unittest framework.
@@ -122,49 +154,82 @@ Automated tests cover:
 - Validation of correlation heatmaps, including matrix values, ticker labels, numerical annotations, and color scaling
 - Independent analytical verification of Jarque–Bera statistics, p-values, and logarithmic p-values
 - Independent analytical verification of normalized EWMA covariance calculations
+- Independent analytical verification of portfolio variance calculations using known covariance matrices and portfolio weights
+- Independent numerical verification of QLIKE loss calculations and validation of invalid forecast inputs
 
 Statistical calculations are verified against independent implementations of their mathematical definitions using synthetic datasets.
 
 Visualization tests verify plotted values, ticker selection, figure structure, and relevant axis formatting.
 
-### Interactive Financial Analysis
+### Research Notebooks
 
-The Jupyter notebook `01_market_exploration.ipynb` demonstrates the use of Quantflux modules with historical market data.
+Quantflux uses independent Jupyter notebooks to investigate quantitative finance research questions.
 
-The notebook includes:
+Reusable calculations are implemented in `src/`, while notebooks focus on experimental setup, numerical analysis, visualization, and interpretation.
 
-- Historical data retrieval for AAPL, MSFT, and SPY
-- Financial feature calculations
+#### 01 — Market Exploration
+
+`notebooks/01_market_exploration.ipynb`
+
+Introduces historical financial data analysis using AAPL, MSFT, and SPY.
+
+Topics covered:
+
+- Historical market data retrieval and feature engineering
 - Numerical consistency checks
-- Market performance and volatility visualizations
+- Price performance, volatility, and drawdown visualization
 - Descriptive return statistics
-- Return distribution analysis using histograms, box plots, and Q-Q plots
+- Return distribution analysis
 - Covariance and correlation matrices
-- Correlation heatmap with numerical annotations
+- Correlation heatmaps
 
-The Jupyter notebook `02_return_distributions.ipynb` investigates the empirical statistical properties of daily logarithmic returns for AAPL, MSFT, and SPY from 2020 through 2025.
+#### 02 — Return Distributions
 
-The notebook includes:
+`notebooks/02_return_distributions.ipynb`
 
-- Descriptive statistics, including mean, standard deviation, skewness, and excess kurtosis
-- Empiral return distributions with fitted Gaussian benchmarks
-- Normal Q-Q plots for examining deviations from Gaussian behavior
-- Interpretation of distribution asymmetry, tail behavior, and limitations of the normality assumption
+Investigates the statistical properties of daily financial returns and evaluates the Gaussian distribution assumption.
 
-### Covariance Estimation Research
+Topics covered:
 
-The notebook `03_covariance_estimation.ipynb` investigates traditional sample covariance and EWMA covariance estimation.
+- Descriptive return statistics
+- Empirical distributions and Gaussian benchmarks
+- Normal Q-Q plots
+- Jarque–Bera normality testing
+- Distribution asymmetry and tail behavior
 
-The analysis includes:
+#### 03 — Covariance Estimation
 
-- Comparison of covariance matrices over common historical windows
-- Individual asset volatility estimates
-- Correlations implied by different covariance estimators
-- Sensitivity to the EWMA decay parameter
-- Rolling 252-trading-day volatility estimates
-- Interpretation of estimator responsiveness and limitations
+`notebooks/03_covariance_estimation.ipynb`
 
-The notebook investigates how covariance estimation methods respond to changing market conditions. It does not establish which estimator provides better out-of-sample forecasts.
+Investigates sample covariance and exponentially weighted moving average (EWMA) covariance estimation.
+
+Topics covered:
+
+- Sample and EWMA covariance matrices
+- Asset volatility and correlation estimation
+- Sensitivity to EWMA decay parameters
+- Rolling-window covariance estimation
+- Portfolio variance calculations
+- Covariance estimator responsiveness
+
+#### 04 — Portfolio Risk Forecasting
+
+`notebooks/04_portfolio_risk_forecasting.ipynb`
+
+Investigates out-of-sample portfolio variance forecasting using competing covariance estimators.
+
+Methodology:
+
+- Equal-weight portfolio of AAPL, MSFT, and SPY
+- Daily simple returns
+- Rolling 252-trading-day estimation windows
+- Sample covariance and EWMA covariance forecasting
+- One-day-ahead portfolio variance predictions
+- QLIKE forecast loss evaluation
+- Paired forecast loss comparisons
+- Validation-period sensitivity analysis
+
+The notebook contains the experimental implementation, visualizations, numerical results, and interpretation.
 
 ## Project Structure
 
@@ -175,18 +240,23 @@ quantflux/
 │   │   ├── yfinance_provider.py
 │   │   └── validation.py
 │   ├── analysis/
-│   │   └── return_statistics.py
+│   │   ├── return_statistics.py
+│   │   ├── portfolio_risk.py
+│   │   └── forecast_evaluation.py
 │   └── visualization/
 │       └── market_plots.py
 ├── tests/
 │   ├── test_market_features.py
 │   ├── test_validation.py
 │   ├── test_market_plots.py
-│   └── test_return_statistics.py
+│   ├── test_return_statistics.py
+│   ├── test_portfolio_risk.py
+│   └── test_forecast_evaluation.py
 ├── notebooks/
-│   └── 01_market_exploration.ipynb    
-│   └── 02_return_distributions.ipynb    
-│   └── 03_covariance_estimation.ipynb    
+│   ├── 01_market_exploration.ipynb    
+│   ├── 02_return_distributions.ipynb    
+│   ├── 03_covariance_estimation.ipynb
+│   └── 04_portfolio_risk_forecasting.ipynb
 ├── requirements.txt                   
 ├── .gitignore                         
 └── README.md                          
@@ -225,8 +295,10 @@ The `notebooks` directory contains independent research notebooks focused on dif
 
 Available notebooks:
 
-- `01_market_exploration.ipynb`: Historical market data, financial calculations, performance visualization, and exploratory statistical analysis.
-- `02_return_distributions.ipynb`: Empirical return distributions, descriptive statistics, Gaussian benchmarks, and Q-Q analysis, Jarque-Bera normality testing.
+- `01_market_exploration.ipynb`: Historical market data, financial feature calculations, performance visualization, and exploratory analysis.
+- `02_return_distributions.ipynb`: Empirical return distributions, descriptive statistics, Gaussian benchmarks, and Jarque–Bera normality testing.
+- `03_covariance_estimation.ipynb`: Sample and EWMA covariance estimation, rolling volatility, and portfolio risk analysis.
+- `04_portfolio_risk_forecasting.ipynb`: Out-of-sample portfolio variance forecasting, QLIKE evaluation, and comparative forecast analysis.
 
 ### 5. Run Automated Tests
 
@@ -241,15 +313,15 @@ The test suite verifies the implemented calculations, data validation, and visua
 
 Planned extensions include:
 
-- Statistical hypothesis testing and distribution fitting
-- Stochastic stock-price simulations
-- Monte Carlo methods
-- Multiperiod binomial option-pricing models
+- Statistical inference and hypothesis testing, including autocorrelation-robust forecast comparisons
+- Statistical distribution fitting and parameter estimation
+- Stochastic financial process simulations
+- Monte Carlo methods for financial modeling and pricing
+- Binomial option-pricing models
 - Black–Scholes option pricing
 - Numerical methods for derivatives pricing
-- Financial risk modeling
-- Machine learning applications
-- Model evaluation and statistical interpretation
+- Extended portfolio risk modeling and risk measures
+- Machine learning applications in quantitative finance
 
 ## Data Source
 
