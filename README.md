@@ -107,7 +107,7 @@ Quantflux supports the evaluation of variance forecasts using the QLIKE loss fun
 
 For a predicted variance v and realized portfolio return r, the loss is defined as
 
-$\operatorname{QLIKE}(v,r)= \log(v) + \frac{r^2}{v}$
+$\text{QLIKE}(v,r)= \log(v) + \frac{r^2}{v}$
 
 The implementation includes:
 
