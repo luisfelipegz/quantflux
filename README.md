@@ -96,7 +96,9 @@ The implementation includes:
 - Support for portfolios with non-unit total weights, including leveraged positions
 
 Portfolio variance is calculated as
-$$\text{Var}(R_p) = w^T \Sigma w$$
+
+$\text{Var}(R_p) = w^T \Sigma w$
+
 where w is the vector of portfolio weights and $\Sigma$ is the asset return covariance matrix.
 
 #### Forecast Evaluation
@@ -104,7 +106,8 @@ where w is the vector of portfolio weights and $\Sigma$ is the asset return cova
 Quantflux supports the evaluation of variance forecasts using the QLIKE loss function, independently of the forecasting model, portfolio composition, or prediction horizon.
 
 For a predicted variance v and realized portfolio return r, the loss is defined as
-$$ \operatorname{QLIKE}(v,r)= \log(v) + \frac{r^2}{v}$$
+
+$\operatorname{QLIKE}(v,r)= \log(v) + \frac{r^2}{v}$
 
 The implementation includes:
 
